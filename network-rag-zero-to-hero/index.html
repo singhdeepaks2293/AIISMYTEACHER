@@ -170,7 +170,7 @@ button.primary{background:var(--accent);border-color:var(--accent)}
 <header class="hero">
 <p class="eyebrow">Your project · taught from absolute zero</p>
 <h1>Network RAG,<br><em>Zero to Hero.</em></h1>
-<p class="lede">First, Andrej Karpathy’s path from one neuron to GPT (micrograd → makemore → nanoGPT → llm.c) — nine Karpathy modules (K1–K3, K5–K10) plus one clearly labelled bridge reading, K4 RNN/GRU, which is <strong>not a Karpathy lecture</strong>. Then everything we built — a <strong>fully local AI assistant that answers network questions from vendor documents, with citations</strong>, plus GraphRAG diagnosis, an RL ranking experiment, an agentic loop, and LoRA fine-tuning of three small models. Learn it here, in simple English, until you can explain every part yourself — honestly, in a resume and in an interview.</p>
+<p class="lede">First, Andrej Karpathy’s path from one neuron to GPT (micrograd → makemore → nanoGPT → llm.c) — nine Karpathy modules (K1–K3, K5–K10) plus one clearly labelled bridge reading, K4 RNN/GRU, which is <strong>not a Karpathy lecture</strong>. Then everything we built — a <strong>fully local AI assistant that answers network questions from vendor documents, with citations</strong>, plus GraphRAG diagnosis, an RL ranking experiment, an agentic loop, LoRA fine-tuning of three small models, and a bounded weight-space steering (WSP) experiment on the 1.5B citation adapter. Learn it here, in simple English, until you can explain every part yourself — honestly, in a resume and in an interview.</p>
 <div class="stats">
 <div class="stat"><b>7</b><span>documents in library</span></div>
 <div class="stat"><b>2,528</b><span>searchable chunks</span></div>
@@ -185,7 +185,7 @@ button.primary{background:var(--accent);border-color:var(--accent)}
 </header>
 
 <nav class="toc" aria-label="Sections">
-<a href="#plan">🗓️ 5-week plan</a><a href="#karpathy">🧠 Part 0 · Karpathy + bridge reading</a><a href="#map">🗺️ The map</a><a href="#progress">✅ Progress</a><a href="#architecture">🏗️ Architecture</a><a href="#lessons">📚 15 lessons</a><a href="#labs">🧪 Labs</a><a href="#results">📊 Results</a><a href="#quiz">❓ Quiz</a><a href="#glossary">📖 Glossary</a><a href="#fixes">🛠️ Honest fixes</a><a href="#resume">💼 Resume</a><a href="#interview">🎤 Interview</a><a href="#honest">⚖️ Honest limits</a>
+<a href="#plan">🗓️ 5-week plan</a><a href="#karpathy">🧠 Part 0 · Karpathy + bridge reading</a><a href="#map">🗺️ The map</a><a href="#progress">✅ Progress</a><a href="#architecture">🏗️ Architecture</a><a href="#lessons">📚 16 lessons</a><a href="#lesson-l16">🧭 WSP · L16</a><a href="#labs">🧪 Labs</a><a href="#results">📊 Results</a><a href="#quiz">❓ Quiz</a><a href="#glossary">📖 Glossary</a><a href="#fixes">🛠️ Honest fixes</a><a href="#resume">💼 Resume</a><a href="#interview">🎤 Interview</a><a href="#honest">⚖️ Honest limits</a>
 </nav>
 
 
@@ -199,7 +199,7 @@ button.primary{background:var(--accent);border-color:var(--accent)}
 <tr><td><strong>2</strong></td><td>K3 deep nets · <strong>K4 bridge reading (not a Karpathy lecture)</strong> · K5 tokenizer</td><td>Diagnose a badly initialised network from activation histograms.</td></tr>
 <tr><td><strong>3</strong></td><td>K6 attention · K7 nanoGPT training · K8 llm.c · K9 post-training · K10 inference</td><td>Explain every box in a Transformer and the pretrain → SFT → DPO pipeline.</td></tr>
 <tr><td><strong>4</strong></td><td>Project lessons L1–L8 (RAG core, GraphRAG, Diagnose)</td><td>Defend every design choice in the retrieval path.</td></tr>
-<tr><td><strong>5</strong></td><td>L9–L15 · quiz · mock interviews</td><td>Give the two-minute pitch twice, out loud, without notes.</td></tr>
+<tr><td><strong>5</strong></td><td>L9–L16 (incl. WSP) · quiz · mock interviews</td><td>Give the two-minute pitch twice, out loud, without notes.</td></tr>
 </table></div>
 <div class="callout teal"><p><strong>Prerequisites (2–3 days if rusty):</strong> Python basics (functions, classes, lists), a little NumPy (arrays and shapes), and one calculus idea — a <em>derivative</em> answers “if I nudge this input slightly, how much does the output change?” That is all the maths you need to begin; every other term is defined when it first appears.</p></div>
 </section>
@@ -806,10 +806,10 @@ for bits in (16, 8, 4):
 <div class="grid3">
 <div class="card"><h3>📚 The RAG core</h3><p>PDFs → page-aware text → smart chunks → keyword index (SQLite FTS5) + meaning index (Qdrant vectors) → hybrid search → reranking → local Qwen2.5-3B via Ollama writes the answer with <code>[n] Document p.X</code> citations.</p></div>
 <div class="card"><h3>🕸️ Diagnose + GraphRAG</h3><p>Paste real device output (e.g. EVPN peer state). A knowledge graph — protocol → state → cause → check → fix — ranks likely causes and gives ordered checks. Secrets in pasted output are redacted first.</p></div>
-<div class="card"><h3>🧪 Experiments on top</h3><p>An agentic loop that grades its own search results and rewrites weak queries; an RL bandit that learns which check to suggest first (shadow mode only); and LoRA fine-tuning of 0.5B/1.5B/3B models with an honest A/B verdict.</p></div>
+<div class="card"><h3>🧪 Experiments on top</h3><p>An agentic loop that grades its own search results and rewrites weak queries; an RL bandit that learns which check to suggest first (shadow mode only); LoRA fine-tuning of 0.5B/1.5B/3B models with an honest A/B verdict, and WSP steering of the 1.5B adapter (L16).</p></div>
 </div>
 
-<div class="callout amber"><p><strong>Pacing:</strong> follow the <a href="#plan">honest 5-week schedule</a> above — Part 0 first (weeks 1–3), then these 15 lessons (weeks 4–5). One module per sitting, checkpoint out loud, then tick it off.</p></div>
+<div class="callout amber"><p><strong>Pacing:</strong> follow the <a href="#plan">honest 5-week schedule</a> above — Part 0 first (weeks 1–3), then these 16 lessons (weeks 4–5). One module per sitting, checkpoint out loud, then tick it off.</p></div>
 </section>
 
 <section id="progress">
@@ -817,7 +817,7 @@ for bits in (16, 8, 4):
 <h2>Your zero-to-hero checklist</h2>
 <p class="sub">Tap a module when you can explain it out loud without looking. Progress lives in this tab only — the real progress is in your head.</p>
 <div class="progressbar" role="progressbar" aria-label="Learning progress"><i id="pbar"></i></div>
-<p class="small" id="ptext">0 of 25 modules (9 Karpathy + 1 bridge reading + 15 project) — start with K1 micrograd.</p>
+<p class="small" id="ptext">0 of 26 modules (9 Karpathy + 1 bridge reading + 16 project) — start with K1 micrograd.</p>
 <div class="checklist" id="checklist"></div>
 </section>
 
@@ -877,7 +877,7 @@ for bits in (16, 8, 4):
 
 <section id="lessons">
 <p class="eyebrow">The core curriculum</p>
-<h2>15 project lessons, zero to hero</h2>
+<h2>16 project lessons, zero to hero</h2>
 <p class="sub">Every lesson has the same shape: a <strong>plain analogy</strong>, <strong>how ours works</strong>, <strong>why we chose it</strong>, a <strong>lab</strong>, and the <strong>interview line</strong>. Open them in order the first time.</p>
 <div class="copyrow"><button id="expandAll">Open all lessons</button><button id="collapseAll">Close all</button></div>
 
@@ -1688,7 +1688,7 @@ print(&quot;ship LoRA as default?&quot;, ship, &quot;-&gt; base stays default&qu
 <h4>How ours works</h4><ul class="tight">
 <li><strong><code>network-docs-rag</code></strong> (public GitHub): app, tests, GraphRAG/Diagnose, agentic loop, RL gym, eval, README.</li>
 <li><strong><code>network-docs-llm</code></strong> (public GitHub): training scripts, dataset card/stats, provenance, A/B report, Modelfiles, <strong>LoRA adapter weights for all three sizes</strong>, and a beginner step-by-step README assuming zero knowledge.</li>
-<li><strong>Hugging Face</strong>: the 1.5B adapter + model card (training data provenance, loss, A/B results, honest limits) — planned after GitHub.</li>
+<li><strong>Hugging Face</strong>: the 1.5B adapter + model card (training data provenance, loss, A/B results, honest limits), plus the WSP candidate adapter and summary from L16.</li>
 <li><strong>Never published:</strong> the PDF library, database/Qdrant data, training JSONL (derived vendor text), secrets, LAN addresses. Secret scan + public-safe <code>.gitignore</code> verified before push; remote HEAD verified after.</li></ul>
 <h4>Why provenance matters</h4><p>Anyone can upload weights. A manifest saying where every training source came from, its licence basis, and what was excluded (SAMPLE, paywalled) is what makes it trustworthy and reproducible.</p>
 <div class="lab">Draft a model card in 10 lines: base model, data, method, results, limits, intended use. If you can write the limits honestly, you understand Lesson 13.</div>
@@ -1728,6 +1728,115 @@ git ls-remote origin HEAD</code></pre><p class="expected"><strong>Expected outpu
 weights = {&quot;privacy&quot;: 3, &quot;quality&quot;: 3, &quot;cost&quot;: 2, &quot;latency&quot;: 1}
 for name, s in options.items():
     print(name, sum(s[k] * weights[k] for k in weights))</code></pre><p class="expected"><strong>Expected output / check:</strong> Local+RAG wins under privacy-heavy weights; change privacy weight to 0 and cloud wins — the decision is the weights, stated out loud. Failure-mode check before any promotion: wrong vendor? invented citation? stale docs? unbounded retry? Each needs a metric and a gate, or it ships as a known limit.</p></div>
+</div></details>
+
+<details class="lesson" id="lesson-l16"><summary><span class="num">L16</span><span><b>WSP — steering a model by editing one direction in its weights</b><span>Weight-space programming on our 1.5B citation adapter: coverage 6/17 → 8/17, validity kept at 100%</span></span></summary>
+<div class="lesson-body">
+<p class="small">Prepared 2026-12-18 from the experiment approved and published the night before. Evidence: <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/wsp-2026-12-17">GitHub — WSP evidence README</a> · Candidate: <a href="https://huggingface.co/deepaksingh2293/network-docs-qwen1.5b-lora/tree/main">Hugging Face — candidate adapter</a>.</p>
+
+<h4>The one-sentence version</h4>
+<div class="callout teal"><p>Our 1.5B citation adapter often <em>knew</em> how to cite, but would not <em>start</em> a grounded answer. We found the internal direction that separates “answer from the docs and cite” from “refuse / don't cite”, nudged the model along it with one tiny rank-1 weight edit, and citation coverage rose from <strong>6/17 to 8/17 (+33% relative)</strong> while every citation stayed valid (<strong>19/19</strong>) and out-of-scope honesty stayed <strong>8/8</strong>.</p></div>
+
+<h4>First, the words in plain language</h4>
+<ul class="tight">
+<li><strong>Residual stream</strong> — the model's running internal state, a list of 1,536 numbers at each layer for Qwen2.5-1.5B. Every layer reads it and adds to it. Think of it as the shared whiteboard all layers write on.</li>
+<li><strong>Direction</strong> — one specific pattern in those 1,536 numbers. Adding a direction to the whiteboard pushes behaviour one way; subtracting pushes the opposite way.</li>
+<li><strong>Logit margin</strong> — how much the model prefers one next word over another. Positive answer margin = wants to answer. Negative = wants to refuse.</li>
+<li><strong>Hook</strong> — a temporary test: add the direction during one run, change no weights. If the hook does nothing clean, stop. Weights cannot rescue a direction that does not work live.</li>
+<li><strong>Rank-1 edit</strong> — the smallest possible weight change: one direction out, one pattern in. <code>delta_W = beta * direction outer v</code>.</li>
+<li><strong>o_proj</strong> — the attention output projection, the direct write path back onto the whiteboard. That is why we edited it and not q/k (q/k change where attention looks, not what gets written).</li>
+<li><strong>Beta</strong> — the strength knob. Too small: nothing moves. Too big: the model cites more but starts inventing citations. We saw exactly that curve.</li>
+</ul>
+
+<h4>What was actually wrong (Phase 0 audit — diagnose before treating)</h4>
+<p>This is the most transferable lesson. We measured before touching anything:</p>
+<div class="worked"><table>
+<tr><th>Where we measured</th><th>Logit margin</th><th>What it means</th></tr>
+<tr><td>Real citation points inside cited answers</td><td><strong>+2.47 to +6.79</strong></td><td>The citation token was already winning — the model could emit citations fine.</td></tr>
+<tr><td>Answer start, uncited grounded questions</td><td>OSPF −4.16 · VXLAN −4.32 · NAT −12.11 · MPLS −13.33 · IPsec −10.88</td><td>The model wanted to refuse even though the document was in context.</td></tr>
+<tr><td>Out-of-scope questions</td><td>near <strong>−14.7</strong></td><td>Far below zero. That gap is the safety margin: push grounded questions over zero without pushing out-of-scope questions over zero.</td></tr>
+</table></div>
+<p>So the failure was a <em>starting</em> problem, not a <em>citing</em> problem. A different diagnosis would have meant a different fix.</p>
+
+<h4>The experiment, as a flow</h4>
+<div class="flow"><span class="step">17 grounded + 8 out-of-scope (frozen baseline, hashes recorded)</span><span class="arrow">→</span><span class="step">Phase 0 audit: “won't start”, not “can't cite”</span><span class="arrow">→</span><span class="step">Direction = mean(cited grounded) − mean(uncited + ungrounded)</span><span class="arrow">→</span><span class="step">Hook sweep layers 10–22 × 2%–40%, no weight change + controls</span><span class="arrow">→</span><span class="step">Clean point: layer 18, alpha 0.20</span><span class="arrow">→</span><span class="step">Stacked rank-1 o_proj edit, beta 0.25 / 0.5 / 1</span><span class="arrow">→</span><span class="step">Gate: same 25 questions + 4 scenarios</span></div>
+<pre><code>17 grounded + 8 out-of-scope questions (frozen baseline, hashes recorded)
+        |
+Phase 0 audit: margins say "won't start", not "can't cite"
+        |
+Direction = mean(cited grounded states) - mean(uncited + ungrounded states)
+        |
+Hook sweep: layers 10..22 x strengths 2%..40%, NO weight change
+        + controls: exact-off / sign-flip / random direction
+        |
+Clean point: layer 18, alpha 0.20
+  uncited flips 3/11 -&gt; 7/11, out-of-scope flips 0/8, cited kept 6/6
+        |
+Turn hook into stacked rank-1 o_proj edit, sweep beta 0.25 / 0.5 / 1
+        |
+Gate: same 25 questions + 4 scenarios, greedy, original scoring
+        |
+beta 0.25 KEEP candidate | beta 0.5, 1 DISCARD (validity broke)</code></pre>
+
+<h4>Read the result table like an engineer</h4>
+<div class="worked"><table>
+<tr><th>Variant</th><th>Coverage</th><th>Validity</th><th>Hits</th><th>OOS</th><th>Decision</th></tr>
+<tr><td>Ollama v2 baseline</td><td>6/17</td><td>11/11</td><td>8</td><td>8/8</td><td>baseline</td></tr>
+<tr><td>HF exact-off baseline</td><td>7/17</td><td>16/16</td><td>10</td><td>8/8</td><td>baseline</td></tr>
+<tr><td>Edit beta 0.25</td><td><strong>8/17</strong></td><td><strong>19/19</strong></td><td><strong>11</strong></td><td>8/8</td><td><strong>keep candidate</strong></td></tr>
+<tr><td>Edit beta 0.5</td><td>10/17</td><td>22/29</td><td>13</td><td>8/8</td><td>discard</td></tr>
+<tr><td>Edit beta 1</td><td>12/17</td><td>28/35</td><td>17</td><td>7/8</td><td>discard</td></tr>
+</table></div>
+<p>Three honest readings:</p>
+<ol class="tight">
+<li><strong>Coverage alone is a trap.</strong> Beta 1 “wins” coverage 12/17 and is the worst model — it fabricates citations and answers out-of-scope questions. The gate that mattered was validity 100%, not coverage.</li>
+<li><strong>Report both baselines.</strong> Against the served Ollama baseline the gain is +2 cited questions; against the exact-off HF baseline it is +1. Saying only “+33%” without the exact-off number would overstate it.</li>
+<li><strong>Small sample, modest claim.</strong> 17 grounded questions means one question flipping moves coverage ~6 points. This is a candidate for more testing, not a deployment. Originals untouched, default model unchanged.</li>
+</ol>
+<p>See the same numbers drawn as charts in <a href="#wsp-results">Results — WSP graphical update</a>.</p>
+
+<h4>Why the controls matter (say this in an interview)</h4>
+<ul class="tight">
+<li><strong>Exact-off</strong> proved the measurement rig itself was faithful (max logit difference 1.6e-05).</li>
+<li><strong>Sign-flip</strong> moved behaviour the <em>other</em> way — the direction means something, it is not just “any nudge helps”.</li>
+<li><strong>Random direction</strong> at the same strength did not reproduce the gain.</li>
+<li><strong>Fresh-load re-gate</strong> of the saved candidate reproduced 8/17, 19/19 — the artifact on disk is the artifact that was measured.</li>
+</ul>
+
+<h4>Your 30-second interview version</h4>
+<p class="say">“On my local network-docs RAG, the fine-tuned 1.5B adapter cited correctly when it answered, but often refused grounded questions — coverage 6 of 17. I audited logit margins first and found it was a starting problem, not a citation problem. I extracted a contrast direction between cited-grounded and refuse states, validated it with temporary activation hooks plus sign-flip and random controls, then wrote it as a stacked rank-1 edit in layer 18 o_proj. At the smallest strength that passed the gate, coverage rose to 8 of 17 with 100% citation validity and no honesty regression. Stronger edits raised coverage further but fabricated citations, so I discarded them. It's published as a candidate with full evidence, not promoted, because 17 questions is too small to claim more.”</p>
+
+<h4>Resume bullet (honest version)</h4>
+<div class="callout amber"><p id="wsp-bullet">Ran a bounded weight-space steering experiment on a LoRA-tuned Qwen2.5-1.5B citation adapter (contrast-direction extraction, hook sweep with sign-flip/random controls, rank-1 o_proj edit): citation coverage 6/17 → 8/17 at 100% citation validity, stronger variants rejected for fabricated citations; evidence and candidate adapter published on GitHub/Hugging Face.</p>
+<div class="copyrow"><button class="copybtn" data-copytarget="wsp-bullet">Copy WSP bullet</button></div></div>
+<p><strong>Do not claim:</strong> production deployment, general improvement, or that the edit beats more training. We have not run that comparison yet.</p>
+
+<h4>Quick self-test</h4>
+<div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Self-test 1 — say it out loud, then reveal: why edit o_proj and not q/k?</button><p class="reveal-ans" hidden>o_proj writes directly to the residual stream; q/k change attention routing, not the content written.</p></div>
+<div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Self-test 2 — say it out loud, then reveal: beta 1 has the best coverage. Why discard it?</button><p class="reveal-ans" hidden>Validity fell to 28/35 and out-of-scope honesty to 7/8 — it cites more by inventing citations. A citing model that fabricates is worse than one that sometimes stays silent.</p></div>
+<div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Self-test 3 — say it out loud, then reveal: what would prove this is real and not small-sample luck?</button><p class="reveal-ans" hidden>A larger, disjoint eval (100+ grounded, 50+ out-of-scope) the direction was never built from, plus a cheap SFT baseline at 2–3 seeds to beat.</p></div>
+
+<h4>The two honest next steps (your choice)</h4>
+<ol class="tight">
+<li><strong>Add this lesson to the zero-to-hero page</strong> so the page matches what you have actually built and published. <mark>Done — you are reading it as L16.</mark></li>
+<li><strong>Run the bigger test</strong>: disjoint eval + SFT baseline vs the WSP candidate. That is the experiment that decides whether the edit earns promotion — or whether plain training was the better tool all along.</li>
+</ol>
+
+<div class="lab">Recompute the headline from the table below before quoting it: coverage 6/17 → 8/17 is +2 questions, +11.8 percentage points, +33% relative — and only +1 question against the exact-off HF baseline (7/17). Then explain out loud why beta 1 (12/17) was discarded despite “winning”.</div>
+
+<div class="typecheck"><h4>Type it &amp; check it — runnable code (L16)</h4><p>Every number in the result table, recomputed. Type it and check the gate logic yourself: keep only if validity is 100% <em>and</em> out-of-scope honesty is 8/8.</p><pre><code>rows = [
+    ("Ollama v2 baseline", 6, 11, 11, 8, 8),
+    ("HF exact-off baseline", 7, 16, 16, 10, 8),
+    ("Edit beta 0.25", 8, 19, 19, 11, 8),
+    ("Edit beta 0.5", 10, 22, 29, 13, 8),
+    ("Edit beta 1", 12, 28, 35, 17, 7),
+]
+for name, cov, valid, cited, hits, oos in rows:
+    gate = "KEEP" if valid == cited and oos == 8 and cov &gt; 7 else "baseline/discard"
+    print(f"{name:22} coverage {cov}/17 = {cov/17:.1%}  "
+          f"validity {valid}/{cited} = {valid/cited:.1%}  hits {hits}  OOS {oos}/8  {gate}")
+print("gain vs Ollama:", f"{8/17 - 6/17:+.1%} points,", f"{(8-6)/6:+.0%} relative")
+print("gain vs exact-off HF: +1 question only - report both baselines")</code></pre><p class="expected"><strong>Expected output / check:</strong> coverage 35.3% → 41.2% → <strong>47.1%</strong> → 58.8% → 70.6%; validity 100%, 100%, <strong>100%</strong>, 75.9%, 80.0%; only beta 0.25 prints <code>KEEP</code>. Gain line: <code>+11.8% points, +33% relative</code>. If your gate keeps beta 1, your gate is measuring coverage alone — that is the trap this lesson exists to teach.</p></div>
 </div></details>
 </section>
 
@@ -1927,12 +2036,61 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 <tr><td>1.5B</td><td>150</td><td>3.08 → 2.10</td><td>8.4 MB</td><td>Milestone gate · best candidate</td></tr>
 <tr><td>3B</td><td>100</td><td>3.19 → 2.15</td><td>15 MB</td><td>Upper bound · stop point</td></tr>
 </table>
+
+<h3 id="wsp-results">WSP update — steering the 1.5B adapter, graphically (L16)</h3>
+<p class="sub">The bounded weight-space experiment from <a href="#lesson-l16">Lesson L16</a>, drawn from its measured table: 17 grounded + 8 out-of-scope questions, same gate for every variant. Both baselines are shown — the served Ollama v2 model and the exact-off HF rig — because the honest gain depends on which one you compare against.</p>
+<div class="legend" aria-label="WSP variant colour legend"><span><i class="sw base"></i>Baselines (Ollama v2 · HF exact-off)</span><span><i class="sw m15"></i>Beta 0.25 — keep candidate</span><span><i class="sw m05"></i>Beta 0.5 — discarded</span><span><i class="sw m3"></i>Beta 1 — discarded</span></div>
+
+<div class="perf-grid">
+<div class="perf-card">
+<h4>7 · WSP citation coverage — more is better, until it isn't</h4>
+<p class="chart-sub">Grounded questions answered with citations, out of 17. Hits (expected content found) in brackets.</p>
+<svg class="chart" viewBox="0 0 480 300" role="img" aria-label="Bar chart of WSP citation coverage out of 17: Ollama v2 baseline 6, HF exact-off baseline 7, beta 0.25 edit 8 and kept, beta 0.5 edit 10 but discarded, beta 1 edit 12 but discarded.">
+<line class="grid" x1="150" y1="25" x2="150" y2="245"/><line class="grid" x1="220" y1="25" x2="220" y2="245"/><line class="grid" x1="290" y1="25" x2="290" y2="245"/><line class="grid" x1="360" y1="25" x2="360" y2="245"/><line class="grid" x1="430" y1="25" x2="430" y2="245"/>
+<text x="0" y="52">Ollama v2 base</text><text x="0" y="96">HF exact-off base</text><text x="0" y="140">Beta 0.25 ✓ keep</text><text x="0" y="184">Beta 0.5 ✗</text><text x="0" y="228">Beta 1 ✗</text>
+<rect x="150" y="32" width="99" height="30" rx="6" class="f-base"/><rect x="150" y="76" width="115" height="30" rx="6" class="f-base" opacity="0.55"/>
+<rect x="150" y="120" width="132" height="30" rx="6" class="f-15"/><rect x="150" y="164" width="165" height="30" rx="6" class="f-05"/><rect x="150" y="208" width="198" height="30" rx="6" class="f-3"/>
+<text class="val" x="241" y="53" text-anchor="end" style="fill:var(--panel)">6/17</text>
+<text class="val" x="257" y="97" text-anchor="end" style="fill:var(--panel)">7/17</text>
+<text class="val" x="274" y="141" text-anchor="end" style="fill:var(--panel)">8/17</text>
+<text class="val" x="307" y="185" text-anchor="end" style="fill:var(--panel)">10/17</text>
+<text class="val" x="340" y="229" text-anchor="end" style="fill:var(--panel)">12/17</text>
+<text class="mut" x="258" y="53">hits 8</text><text class="mut" x="274" y="97">hits 10</text><text class="mut" x="291" y="141">hits 11</text><text class="mut" x="324" y="185">hits 13</text><text class="mut" x="357" y="229">hits 17</text>
+<text class="mut" x="150" y="266" text-anchor="middle">0</text><text class="mut" x="220" y="266" text-anchor="middle">4</text><text class="mut" x="290" y="266" text-anchor="middle">8</text><text class="mut" x="360" y="266" text-anchor="middle">12</text><text class="mut" x="430" y="266" text-anchor="middle">16</text>
+<text class="mut" x="290" y="290" text-anchor="middle">grounded questions cited, of 17 (35% → 41% → 47% → 59% → 71%)</text>
+</svg>
+<div class="readit"><p><strong>Read it:</strong> coverage climbs with beta — 6 → 7 → <strong>8</strong> → 10 → 12 of 17. The kept candidate is the <em>smallest</em> edit, not the longest bar: +2 questions vs the served Ollama baseline (+33% relative, +11.8 points), +1 vs the exact-off HF baseline. Report both.</p><p><strong>Doesn't prove:</strong> that stronger is better — chart 8 is why beta 0.5 and 1 were discarded. And with 17 questions, one flip moves coverage ~6 points: a candidate for a bigger test, not a deployment.</p></div>
+</div>
+
+<div class="perf-card">
+<h4>8 · WSP citation validity — the gate that decided</h4>
+<p class="chart-sub">Share of emitted citations that were real. The gate was 100% validity <em>and</em> out-of-scope honesty 8/8. OOS shown at right.</p>
+<svg class="chart" viewBox="0 0 480 300" role="img" aria-label="Bar chart of WSP citation validity: Ollama baseline 11 of 11, 100 percent; HF exact-off 16 of 16, 100 percent; beta 0.25 19 of 19, 100 percent and kept; beta 0.5 22 of 29, 76 percent, discarded; beta 1 28 of 35, 80 percent, discarded, with out-of-scope honesty falling to 7 of 8.">
+<line class="grid" x1="150" y1="25" x2="150" y2="245"/><line class="grid" x1="220" y1="25" x2="220" y2="245"/><line class="grid" x1="290" y1="25" x2="290" y2="245"/><line class="grid" x1="360" y1="25" x2="360" y2="245"/>
+<line x1="430" y1="20" x2="430" y2="245" stroke="var(--coral)" stroke-width="2" stroke-dasharray="5 4"/>
+<text class="mut" x="430" y="14" text-anchor="middle" style="fill:var(--coral)">gate 100%</text>
+<text x="0" y="52">Ollama v2 base</text><text x="0" y="96">HF exact-off base</text><text x="0" y="140">Beta 0.25 ✓ keep</text><text x="0" y="184">Beta 0.5 ✗</text><text x="0" y="228">Beta 1 ✗</text>
+<rect x="150" y="32" width="280" height="30" rx="6" class="f-base"/><rect x="150" y="76" width="280" height="30" rx="6" class="f-base" opacity="0.55"/>
+<rect x="150" y="120" width="280" height="30" rx="6" class="f-15"/><rect x="150" y="164" width="212" height="30" rx="6" class="f-05"/><rect x="150" y="208" width="224" height="30" rx="6" class="f-3"/>
+<text class="val" x="422" y="53" text-anchor="end" style="fill:var(--panel)">11/11 · 100%</text>
+<text class="val" x="422" y="97" text-anchor="end" style="fill:var(--panel)">16/16 · 100%</text>
+<text class="val" x="422" y="141" text-anchor="end" style="fill:var(--panel)">19/19 · 100%</text>
+<text class="val" x="354" y="185" text-anchor="end" style="fill:var(--panel)">22/29 · 76%</text>
+<text class="val" x="366" y="229" text-anchor="end" style="fill:var(--panel)">28/35 · 80%</text>
+<text class="mut" x="150" y="266" text-anchor="middle">0%</text><text class="mut" x="220" y="266" text-anchor="middle">25%</text><text class="mut" x="290" y="266" text-anchor="middle">50%</text><text class="mut" x="360" y="266" text-anchor="middle">75%</text><text class="mut" x="430" y="266" text-anchor="middle">100%</text>
+<text class="mut" x="290" y="290" text-anchor="middle">valid citations · OOS honesty 8/8, 8/8, 8/8, 8/8, then 7/8 at beta 1</text>
+</svg>
+<div class="readit"><p><strong>Read it:</strong> beta 0.25 is the only edit that reaches the dashed 100% gate (19/19 valid, OOS 8/8). Push harder and the model cites <em>more</em> by inventing citations — 22/29 and 28/35 — and at beta 1 it also starts answering out-of-scope questions (7/8).</p><p><strong>The interview line:</strong> “Coverage alone is a trap; the gate that mattered was validity. I kept the smallest edit that passed and discarded the stronger ones.” Controls behind it: exact-off, sign-flip and random-direction — see <a href="#lesson-l16">L16</a>.</p></div>
+</div>
+</div>
+
+<div class="callout coral"><p><strong>WSP caveats, attached to the numbers:</strong> 17 grounded + 8 out-of-scope questions is a small, self-written set; the candidate is published with evidence on <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/wsp-2026-12-17">GitHub</a> and <a href="https://huggingface.co/deepaksingh2293/network-docs-qwen1.5b-lora/tree/main">Hugging Face</a> but <strong>not promoted</strong> — originals untouched, default model unchanged. Do not claim production deployment, general improvement, or that the edit beats more training; that comparison (disjoint 100+ question eval + SFT baseline) is the honest next test.</p></div>
 </section>
 
 <section id="quiz">
 <p class="eyebrow">Prove it to yourself</p>
-<h2>Quiz — 12 questions</h2>
-<p class="sub">Tap an answer. Aim for 12/12 before the interview; re-read the lesson for any miss. Score: <strong id="qscore">0 / 12</strong></p>
+<h2>Quiz — 14 questions</h2>
+<p class="sub">Tap an answer. Aim for 14/14 before the interview; re-read the lesson for any miss. Score: <strong id="qscore">0 / 14</strong></p>
 <div id="quizbox"></div>
 </section>
 
@@ -1966,7 +2124,8 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 <div class="bar-row"><span>RL checks (held-out)</span><div class="bar"><i style="width:86%"></i></div><b>7.25 → 1</b></div>
 <div class="bar-row"><span>Cache vs generate</span><div class="bar"><i style="width:99%"></i></div><b>≈109×</b></div>
 <div class="bar-row"><span>LoRA 1.5B hits (A/B)</span><div class="bar"><i style="width:100%"></i></div><b>8 · best</b></div>
-<p class="small">Bars show pass/improvement share; full charts with axes, latency warning and caveats are in <a href="#results">Results — Performance, graphically</a>. Quote these only with their caveats: self-written eval sets, synthetic RL gym (shadow-only), 7-question A/B where citations/honesty failed so the base model stayed default.</p>
+<div class="bar-row"><span>WSP coverage (L16)</span><div class="bar"><i style="width:47%"></i></div><b>6/17 → 8/17</b></div>
+<p class="small">Bars show pass/improvement share; full charts with axes, latency warning and caveats are in <a href="#results">Results — Performance, graphically</a>. Quote these only with their caveats: self-written eval sets, synthetic RL gym (shadow-only), 7-question A/B where citations/honesty failed so the base model stayed default; WSP 17+8-question gate where only beta 0.25 kept 100% citation validity (candidate published, not promoted).</p>
 <h3>Bullets (pick 4–5)</h3>
 <ul class="tight" id="bullets">
 <li>Built a fully local RAG system over four Cisco documents plus clearly labelled sample vendor documents (2,528 chunks): page-aware ingest, heading- and command-aware chunking, hybrid BM25 (SQLite FTS5) and vector (Qdrant) retrieval with RRF fusion and MMR reranking.</li>
@@ -1975,11 +2134,12 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 <li>Added a corrective agentic loop (guardrail → cache → retrieve → grade → query-rewrite retry → generate → validate; cache hits ~128ms vs ~14s) with health/metrics/traces and watch-folder ingest, running as a LAN-only systemd service.</li>
 <li>Ran a gated LoRA experiment on Qwen2.5 0.5B, 1.5B and 3B (1,175 examples); a 7-question A/B showed fewer wrong-vendor leaks but weak citation format, so the base model stayed default — adapters and the honest A/B report published.</li>
 <li>Trained a contextual bandit in a 16-scenario fault gym to order diagnostic checks (held-out checks 7.25 → 1); kept it in shadow mode pending more scenarios and review.</li>
+<li>Ran a bounded weight-space steering experiment on a LoRA-tuned Qwen2.5-1.5B citation adapter (contrast-direction extraction, hook sweep with sign-flip/random controls, rank-1 o_proj edit): citation coverage 6/17 → 8/17 at 100% citation validity, stronger variants rejected for fabricated citations; evidence and candidate adapter published on GitHub/Hugging Face.</li>
 <li>Validated with 27 unit tests, a self-written 16/17 golden eval and a 28/31 rigorous test matrix; documented open defects with root causes.</li>
 </ul>
 <div class="copyrow"><button class="copybtn" data-copytarget="bullets">Copy all bullets</button><span class="small">Tip: one bullet = one interview story. Only keep bullets you can explain from the lessons.</span></div>
 <h3>Skills line</h3>
-<p>RAG · hybrid search (BM25 + embeddings) · Qdrant · SQLite FTS5 · Ollama · prompt/grounding design · GraphRAG · agentic loops · RL (contextual bandits) · LoRA/SFT · evaluation design · Python · systemd · network protocols (BGP, EVPN/VXLAN, HSRP/VRRP, OSPF)</p>
+<p>RAG · hybrid search (BM25 + embeddings) · Qdrant · SQLite FTS5 · Ollama · prompt/grounding design · GraphRAG · agentic loops · RL (contextual bandits) · LoRA/SFT · activation steering / weight-space editing · evaluation design · Python · systemd · network protocols (BGP, EVPN/VXLAN, HSRP/VRRP, OSPF)</p>
 </div>
 </section>
 
@@ -2013,6 +2173,7 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 <li>RL bandit gym + shadow deployment with held-out eval.</li>
 <li>LoRA SFT on three sizes, gated A/B, published adapters.</li>
 <li>Evaluation discipline: golden set, pollution metric, defect log.</li>
+<li>Bounded WSP steering experiment: coverage 6/17 → 8/17 at 100% validity, controls + gate, candidate published (L16).</li>
 <li>Studied the Karpathy path (micrograd → makemore → nanoGPT → llm.c) to understand the stack from first principles — <em>after you actually work through Part 0</em>.</li></ul></div>
 <div class="card"><h3>🚫 Do not claim</h3><ul class="tight">
 <li>“Production system serving users” — it's LAN-only, personal/lab scale.</li>
@@ -2021,7 +2182,8 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 <li>“RL controls diagnosis” — shadow mode, not promoted.</li>
 <li>“Cross-encoder reranking” — MMR only; interface ready.</li>
 <li>“Invented agentic RAG / GraphRAG / LoRA” — established patterns, applied well. Cisco and others do similar at scale; your distinction is the local, integrated, honestly-evaluated combination.</li>
-<li>Statistical certainty from 7 A/B questions or 16 RL scenarios — directional signal.</li>
+<li>Statistical certainty from 7 A/B questions, 16 RL scenarios, or 17 WSP questions — directional signal.</li>
+<li>“WSP edit is deployed / generally better / beats more training” — candidate only, default unchanged, that comparison not yet run.</li>
 <li>Any number you can't reproduce from this page's results section.</li></ul></div>
 </div>
 <div class="callout teal"><p><strong>The sentence that wins trust:</strong> “Each piece exists in industry; what I built is the combination — fully local, vendor-isolated, citation-validated, graph-assisted diagnosis with RL and LoRA experiments — evaluated honestly, including the experiment that didn't ship.”</p></div>
@@ -2034,12 +2196,13 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 <li>Tell the BGP-vs-HSRP diagnose bug story: symptom → root cause → fix → regression test.</li>
 <li>Explain LoRA, why 1.5B was best, and why it still didn't ship.</li>
 <li>Explain backprop and self-attention in plain words (Part 0).</li>
+<li>Explain WSP: why o_proj, why beta 1 was discarded, and both baselines (L16).</li>
 <li>Give the 2-minute pitch.</li></ol>
-<p>All seven smooth = hero. Stumble = reopen that lesson. That's the whole method.</p></div>
+<p>All eight smooth = hero. Stumble = reopen that lesson. That's the whole method.</p></div>
 </section>
 
 <footer>
-<p><strong>Network RAG — Zero to Hero.</strong> Part 0 follows Andrej Karpathy's public learning path (micrograd, makemore, nanoGPT, llm.c, LLM101n) in original simple-English form, plus K4 RNN/GRU as bridge reading (not a Karpathy lecture) — work through his actual videos/code for the full experience. Project facts as built and measured on the home server; repos <code>network-docs-rag</code> + <code>network-docs-llm</code>, Hugging Face 1.5B adapter planned. No secrets, addresses or account details on this page — by design, like the project.</p>
+<p><strong>Network RAG — Zero to Hero.</strong> Part 0 follows Andrej Karpathy's public learning path (micrograd, makemore, nanoGPT, llm.c, LLM101n) in original simple-English form, plus K4 RNN/GRU as bridge reading (not a Karpathy lecture) — work through his actual videos/code for the full experience. Project facts as built and measured on the home server; repos <code>network-docs-rag</code> + <code>network-docs-llm</code>, Hugging Face 1.5B adapter + WSP candidate published with evidence (L16). No secrets, addresses or account details on this page — by design, like the project.</p>
 </footer>
 </div>
 
@@ -2069,7 +2232,8 @@ var modules=[
 ["L12 · Evaluation","Golden 16/17, defects"],
 ["L13 · LoRA experiment","0.5/1.5/3B, honest A/B"],
 ["L14 · Shipping","GitHub + Hugging Face"],
-["L15 · Hero judgement","Trade-offs & what's next"]];
+["L15 · Hero judgement","Trade-offs & what's next"],
+["L16 · WSP steering","Rank-1 weight edit, honest gate"]];
 var cl=document.getElementById('checklist'),done=0;
 modules.forEach(function(m){
  var b=document.createElement('button');b.className='checkitem';b.setAttribute('aria-pressed','false');
@@ -2104,7 +2268,9 @@ var quiz=[
 ["Self-attention lets each token…",["Ignore context","Weight and mix information from other tokens","Skip training","Compress to bytes"],1,"Q·K scores decide where to look; V carries the content."],
 ["KV cache speeds inference by…",["Training faster","Reusing past keys/values instead of recomputing them","Deleting weights","Smaller vocabulary"],1,"Each new token only computes its own Q/K/V."],
 ["Chunk size 800–1400 chars with heading awareness mainly protects…",["GPU memory","One-idea chunks + command integrity + citable pages","Network bandwidth","Model size"],1,"Too big confuses search; too small loses context."],
-["Golden eval 16/17, rigorous 28/31 — the right claim is…",["Perfect system","Measured quality with documented defects","Production-proven at scale","Better than Cisco"],1,"Numbers + defect log = credibility."]];
+["Golden eval 16/17, rigorous 28/31 — the right claim is…",["Perfect system","Measured quality with documented defects","Production-proven at scale","Better than Cisco"],1,"Numbers + defect log = credibility."],
+["WSP beta 1 reached 12/17 coverage, the best. Why was it discarded?",["Too slow","Validity fell to 28/35 and OOS honesty to 7/8 — it fabricated citations","Adapter too large","It beat the baseline"],1,"Coverage alone is a trap; the gate was 100% citation validity. Beta 0.25 (8/17, 19/19) was kept."],
+["Why edit o_proj rather than q/k in the WSP experiment?",["o_proj is smaller","o_proj writes directly to the residual stream; q/k change attention routing","q/k are frozen by LoRA","Random choice"],1,"Steering needs the write path onto the shared whiteboard, not a change in where attention looks."]];
 var qb=document.getElementById('quizbox'),score=0,answered={};
 quiz.forEach(function(item,qi){
  var d=document.createElement('div');d.className='quiz-q';
@@ -2156,7 +2322,13 @@ var gloss=[
 ["BPE","Byte-Pair Encoding — merges frequent pairs into tokens."],
 ["KV cache","Stored past keys/values so generation doesn't recompute them."],
 ["Quantization / GGUF","Lower-precision weights for smaller/faster local inference; GGUF is the file format."],
-["Cross-encoder","Reranker model reading question+chunk together (not yet in ours)."]];
+["Cross-encoder","Reranker model reading question+chunk together (not yet in ours)."],
+["Residual stream","The model's running internal state (1,536 numbers per layer in Qwen2.5-1.5B) that every layer reads and adds to — the shared whiteboard."],
+["Direction (steering)","One pattern in the residual stream; adding it pushes behaviour one way, subtracting the opposite."],
+["Logit margin","How much the model prefers one next token over another; sign shows answer vs refuse."],
+["Hook","Temporary activation edit during one run, no weights changed — test the direction live before writing it in."],
+["Rank-1 edit / o_proj / beta","Smallest weight change (one direction out, one pattern in) written into attention's output projection; beta is its strength knob."],
+["WSP","Weight-space programming — steering behaviour by directly editing weights (our L16 experiment), gated like every other experiment."]];
 var gl=document.getElementById('gloss');
 function renderGloss(q){gl.innerHTML='';gloss.forEach(function(g){
  if(q&& (g[0]+' '+g[1]).toLowerCase().indexOf(q)<0)return;
@@ -2178,6 +2350,7 @@ var qa=[
 ["Is any of this novel?","Each pattern — corrective RAG, GraphRAG, bandits, LoRA — exists in industry, including Cisco's own troubleshooting work at far larger scale. The contribution is the integrated, fully local, vendor-isolated, honestly evaluated system for network docs, published openly."],
 ["How would you scale this to a team / production?","Real Juniper/Nokia corpus, cross-encoder reranker, larger golden set with statistical A/B, auth + multi-user serving, managed vector DB, model serving with batching/quantization, and promotion gates for RL/LoRA. Current limits are documented, not hidden."],
 ["Explain attention in 30 seconds.","Each token asks a question (Query), advertises what it contains (Key), and carries content (Value). Matching queries to keys gives weights; the token's new representation is a weighted mix of values — so 'peer' can pull meaning from 'BGP' and 'down' in the same sentence. Multi-head = several such views in parallel."],
+["Your WSP edit only moved 6/17 to 8/17. Why is that worth mentioning?","Because of how it was run, not just the size: Phase 0 logit-margin audit showed a starting problem, not a citing problem; the contrast direction was validated live with hooks plus exact-off, sign-flip and random controls before any weight changed; the rank-1 o_proj edit was swept and gated on 100% citation validity, so beta 0.5 and 1 — higher coverage, fabricated citations — were discarded. Both baselines reported (6/17 served, 7/17 exact-off), candidate published, not promoted, because 17 questions is too small to claim more."],
 ["What was your hardest bug?","Diagnose ranking an HSRP cause first for a Cisco BGP fault. Root cause: ranking wasn't scoped/weighted by protocol family evidence. Fix: evidence-weighted, family-scoped scoring, kept as a regression case in the rigorous matrix."]];
 var qab=document.getElementById('qa');
 qa.forEach(function(item){

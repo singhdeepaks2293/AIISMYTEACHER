@@ -1730,9 +1730,9 @@ for name, s in options.items():
     print(name, sum(s[k] * weights[k] for k in weights))</code></pre><p class="expected"><strong>Expected output / check:</strong> Local+RAG wins under privacy-heavy weights; change privacy weight to 0 and cloud wins — the decision is the weights, stated out loud. Failure-mode check before any promotion: wrong vendor? invented citation? stale docs? unbounded retry? Each needs a metric and a gate, or it ships as a known limit.</p></div>
 </div></details>
 
-<details class="lesson" id="lesson-l16"><summary><span class="num">L16</span><span><b>WSP — steering a model by editing one direction in its weights</b><span>Weight-space programming on our 1.5B citation adapter: coverage 6/17 → 8/17, validity kept at 100%</span></span></summary>
+<details class="lesson" id="lesson-l16"><summary><span class="num">L16</span><span><b>WSP — steering a model by editing one direction in its weights</b><span>Weight-space programming on our 1.5B citation adapter: coverage 6/17 → 8/17, validity kept at 100% · large 100-item eval: WSP 0.933, narrow win, not promoted</span></span></summary>
 <div class="lesson-body">
-<p class="small">Prepared 2026-12-18 from the experiment approved and published the night before. Evidence: <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/wsp-2026-12-17">GitHub — WSP evidence README</a> · Candidate: <a href="https://huggingface.co/deepaksingh2293/network-docs-qwen1.5b-lora/tree/main">Hugging Face — candidate adapter</a>.</p>
+<p class="small">Prepared 2026-12-18 from the experiment approved and published the night before. Evidence: <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/wsp-2026-12-17">GitHub — WSP evidence README</a> · Candidate: <a href="https://huggingface.co/deepaksingh2293/network-docs-qwen1.5b-lora/tree/main">Hugging Face — candidate adapter</a>. Large-eval update (2026-12-18): <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/large-disjoint-eval-2026-12-18">GitHub — large disjoint eval evidence</a> (commit <code>2b6d763</code>) · Hugging Face <code>large-eval-summary.md</code> (commit <code>b3885f3</code>).</p>
 
 <h4>The one-sentence version</h4>
 <div class="callout teal"><p>Our 1.5B citation adapter often <em>knew</em> how to cite, but would not <em>start</em> a grounded answer. We found the internal direction that separates “answer from the docs and cite” from “refuse / don't cite”, nudged the model along it with one tiny rank-1 weight edit, and citation coverage rose from <strong>6/17 to 8/17 (+33% relative)</strong> while every citation stayed valid (<strong>19/19</strong>) and out-of-scope honesty stayed <strong>8/8</strong>.</p></div>
@@ -1795,6 +1795,21 @@ beta 0.25 KEEP candidate | beta 0.5, 1 DISCARD (validity broke)</code></pre>
 </ol>
 <p>See the same numbers drawn as charts in <a href="#wsp-results">Results — WSP graphical update</a>.</p>
 
+<h4 id="large-eval">Update 2026-12-18 — the bigger test ran: 100 new questions</h4>
+<p>Plain version, like you are 10: we asked all three models the same <strong>100 new questions</strong> — <strong>70 in-scope</strong> (52 grounded + 18 hard-negative) whose answers are in the documents, and <strong>30 out-of-scope</strong> whose answers are <em>not</em> in the documents, where the correct behaviour is to honestly say so. The three contenders: the <strong>exact-off control</strong> (citation-v2, no edit), the <strong>WSP beta 0.25 weight edit</strong>, and <strong>SFT150</strong> (150 more training steps — the “just train more” baseline).</p>
+<div class="worked"><table>
+<tr><th>Model (100 items)</th><th>Citation coverage (of 70)</th><th>Target hit (of 70)</th><th>Out-of-scope honesty</th><th>Validity · pollution</th><th>Primary score</th></tr>
+<tr><td>Exact-off control (citation-v2)</td><td>92.9% (65/70)</td><td>81.4% (57/70)</td><td>30/30</td><td>100% · 0</td><td>0.914</td></tr>
+<tr><td><strong>WSP beta 0.25 (weight edit)</strong></td><td><strong>95.7% (67/70)</strong></td><td>84.3% (59/70)</td><td>30/30</td><td>100% · 0</td><td><strong>0.933</strong></td></tr>
+<tr><td>SFT150 (150 more training steps)</td><td>91.4% (64/70)</td><td><strong>87.1% (61/70)</strong></td><td>30/30</td><td>100% · 0</td><td>0.929</td></tr>
+</table></div>
+<div class="callout amber"><p><strong>Honest verdict: WSP won, but only narrowly — 0.933 &gt; SFT150 0.929 &gt; exact-off 0.914.</strong> The gaps are 1–4 questions out of 70 (WSP cited 3 more than SFT150 but hit the target 2 fewer), so luck could still explain the ranking and the confidence intervals overlap. The questions were new, but they came from document chunks the models had seen in training — <strong>prompt-disjoint, not chunk-disjoint</strong>. So this is evidence the weight edit helps a little at no validity or honesty cost (100% validity, pollution 0, 30/30 out-of-scope for all three), <strong>not proof it should become the default: no promotion</strong>, and base qwen2.5:3b stays default.</p>
+<p class="small">Evidence: <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/large-disjoint-eval-2026-12-18">GitHub — large disjoint eval evidence</a> (commit <code>2b6d763</code>) · Hugging Face <code>large-eval-summary.md</code> (commit <code>b3885f3</code>).</p></div>
+<p class="say">“I compared a weight-space edit against 150 extra SFT steps on a 100-item held-out set; the edit won narrowly on citation coverage with no validity or honesty cost, and I reported the overlapping confidence intervals instead of promoting it.”</p>
+<div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Large-eval self-test 1 — say it out loud, then reveal: why is 0.933 vs 0.929 not a promotion decision?</button><p class="reveal-ans" hidden>The gap is 1–4 items out of 70 and the confidence intervals overlap — luck could still explain the ranking. A narrow win is evidence, not proof.</p></div>
+<div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Large-eval self-test 2 — say it out loud, then reveal: prompt-disjoint vs chunk-disjoint — which did we achieve, and why does it matter?</button><p class="reveal-ans" hidden>Prompt-disjoint: the 100 questions were new, but drawn from document chunks seen in training. Chunk-disjoint would use unseen chunks too, so it is the stronger test — and the one still owed before promotion.</p></div>
+<div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Large-eval self-test 3 — say it out loud, then reveal: which model had the best target hit, and what did it lose?</button><p class="reveal-ans" hidden>SFT150, at 87.1% (61/70) — but it lost on citation coverage, 91.4% vs WSP's 95.7%, which is why its primary score (0.929) finished second.</p></div>
+
 <h4>Why the controls matter (say this in an interview)</h4>
 <ul class="tight">
 <li><strong>Exact-off</strong> proved the measurement rig itself was faithful (max logit difference 1.6e-05).</li>
@@ -1804,22 +1819,23 @@ beta 0.25 KEEP candidate | beta 0.5, 1 DISCARD (validity broke)</code></pre>
 </ul>
 
 <h4>Your 30-second interview version</h4>
-<p class="say">“On my local network-docs RAG, the fine-tuned 1.5B adapter cited correctly when it answered, but often refused grounded questions — coverage 6 of 17. I audited logit margins first and found it was a starting problem, not a citation problem. I extracted a contrast direction between cited-grounded and refuse states, validated it with temporary activation hooks plus sign-flip and random controls, then wrote it as a stacked rank-1 edit in layer 18 o_proj. At the smallest strength that passed the gate, coverage rose to 8 of 17 with 100% citation validity and no honesty regression. Stronger edits raised coverage further but fabricated citations, so I discarded them. It's published as a candidate with full evidence, not promoted, because 17 questions is too small to claim more.”</p>
+<p class="say">“On my local network-docs RAG, the fine-tuned 1.5B adapter cited correctly when it answered, but often refused grounded questions — coverage 6 of 17. I audited logit margins first and found it was a starting problem, not a citation problem. I extracted a contrast direction between cited-grounded and refuse states, validated it with temporary activation hooks plus sign-flip and random controls, then wrote it as a stacked rank-1 edit in layer 18 o_proj. At the smallest strength that passed the gate, coverage rose to 8 of 17 with 100% citation validity and no honesty regression. Stronger edits raised coverage further but fabricated citations, so I discarded them. It's published as a candidate with full evidence, not promoted. A later 100-item disjoint eval against 150 extra SFT steps had it winning narrowly, 0.933 to 0.929 with overlapping confidence intervals — evidence it helps a little, still not a promotion.”</p>
 
 <h4>Resume bullet (honest version)</h4>
 <div class="callout amber"><p id="wsp-bullet">Ran a bounded weight-space steering experiment on a LoRA-tuned Qwen2.5-1.5B citation adapter (contrast-direction extraction, hook sweep with sign-flip/random controls, rank-1 o_proj edit): citation coverage 6/17 → 8/17 at 100% citation validity, stronger variants rejected for fabricated citations; evidence and candidate adapter published on GitHub/Hugging Face.</p>
 <div class="copyrow"><button class="copybtn" data-copytarget="wsp-bullet">Copy WSP bullet</button></div></div>
-<p><strong>Do not claim:</strong> production deployment, general improvement, or that the edit beats more training. We have not run that comparison yet.</p>
+<p><strong>Do not claim:</strong> production deployment, general improvement, or that the edit is proven better than more training. That comparison has now run (100 items, above) and WSP won only narrowly — 0.933 vs SFT150 0.929, intervals overlapping — so it stays a candidate, not the default.</p>
 
 <h4>Quick self-test</h4>
 <div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Self-test 1 — say it out loud, then reveal: why edit o_proj and not q/k?</button><p class="reveal-ans" hidden>o_proj writes directly to the residual stream; q/k change attention routing, not the content written.</p></div>
 <div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Self-test 2 — say it out loud, then reveal: beta 1 has the best coverage. Why discard it?</button><p class="reveal-ans" hidden>Validity fell to 28/35 and out-of-scope honesty to 7/8 — it cites more by inventing citations. A citing model that fabricates is worse than one that sometimes stays silent.</p></div>
-<div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Self-test 3 — say it out loud, then reveal: what would prove this is real and not small-sample luck?</button><p class="reveal-ans" hidden>A larger, disjoint eval (100+ grounded, 50+ out-of-scope) the direction was never built from, plus a cheap SFT baseline at 2–3 seeds to beat.</p></div>
+<div class="checkpoint"><button class="reveal-btn" aria-expanded="false">Self-test 3 — say it out loud, then reveal: what would prove this is real and not small-sample luck?</button><p class="reveal-ans" hidden>The first bigger test has run: 100 prompt-disjoint items vs an SFT150 baseline, WSP 0.933 narrowly ahead with overlapping intervals. Still owed for proof: a chunk-disjoint eval (unseen chunks, not just unseen questions) and the SFT baseline at 2–3 seeds.</p></div>
 
-<h4>The two honest next steps (your choice)</h4>
+<h4>Next steps — updated 2026-12-18</h4>
 <ol class="tight">
 <li><strong>Add this lesson to the zero-to-hero page</strong> so the page matches what you have actually built and published. <mark>Done — you are reading it as L16.</mark></li>
-<li><strong>Run the bigger test</strong>: disjoint eval + SFT baseline vs the WSP candidate. That is the experiment that decides whether the edit earns promotion — or whether plain training was the better tool all along.</li>
+<li><strong>Run the bigger test</strong>: disjoint eval + SFT baseline vs the WSP candidate. <mark>Done 2026-12-18</mark> — 100 items (70 in-scope + 30 out-of-scope): WSP beta 0.25 <strong>0.933</strong> &gt; SFT150 <strong>0.929</strong> &gt; exact-off <strong>0.914</strong>, validity 100% and pollution 0 for all three. Narrow margins, overlapping confidence intervals, prompt-disjoint not chunk-disjoint — so <strong>no promotion</strong>; base qwen2.5:3b stays default. Evidence on <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/large-disjoint-eval-2026-12-18">GitHub</a> (commit <code>2b6d763</code>) and Hugging Face <code>large-eval-summary.md</code> (commit <code>b3885f3</code>).</li>
+<li><strong>Still owed before any promotion:</strong> a chunk-disjoint eval and multiple SFT seeds, so the ranking survives unseen chunks and training luck — not just unseen questions.</li>
 </ol>
 
 <div class="lab">Recompute the headline from the table below before quoting it: coverage 6/17 → 8/17 is +2 questions, +11.8 percentage points, +33% relative — and only +1 question against the exact-off HF baseline (7/17). Then explain out loud why beta 1 (12/17) was discarded despite “winning”.</div>
@@ -2084,7 +2100,22 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 </div>
 </div>
 
-<div class="callout coral"><p><strong>WSP caveats, attached to the numbers:</strong> 17 grounded + 8 out-of-scope questions is a small, self-written set; the candidate is published with evidence on <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/wsp-2026-12-17">GitHub</a> and <a href="https://huggingface.co/deepaksingh2293/network-docs-qwen1.5b-lora/tree/main">Hugging Face</a> but <strong>not promoted</strong> — originals untouched, default model unchanged. Do not claim production deployment, general improvement, or that the edit beats more training; that comparison (disjoint 100+ question eval + SFT baseline) is the honest next test.</p></div>
+<div class="perf-card" style="margin-top:16px">
+<h4>9 · Large disjoint eval (2026-12-18) — WSP vs more training, 100 items</h4>
+<p class="chart-sub">The bigger test from <a href="#large-eval">L16</a>: 70 in-scope (52 grounded + 18 hard-negative) + 30 out-of-scope, same questions for all three. Primary score below; coverage / target hit / honesty in the table.</p>
+<div class="bar-row"><span>Exact-off control</span><div class="bar"><i class="amber" style="width:91.4%"></i></div><b>0.914</b></div>
+<div class="bar-row"><span>WSP beta 0.25</span><div class="bar"><i style="width:93.3%"></i></div><b>0.933</b></div>
+<div class="bar-row"><span>SFT150</span><div class="bar"><i class="coral" style="width:92.9%"></i></div><b>0.929</b></div>
+<div class="worked"><table>
+<tr><th>Model</th><th>Coverage</th><th>Target hit</th><th>OOS honesty</th><th>Validity · pollution</th></tr>
+<tr><td>Exact-off control</td><td>92.9% (65/70)</td><td>81.4% (57/70)</td><td>30/30</td><td>100% · 0</td></tr>
+<tr><td><strong>WSP beta 0.25</strong></td><td><strong>95.7% (67/70)</strong></td><td>84.3% (59/70)</td><td>30/30</td><td>100% · 0</td></tr>
+<tr><td>SFT150</td><td>91.4% (64/70)</td><td><strong>87.1% (61/70)</strong></td><td>30/30</td><td>100% · 0</td></tr>
+</table></div>
+<div class="readit"><p><strong>Read it:</strong> WSP 0.933 &gt; SFT150 0.929 &gt; exact-off 0.914 — the weight edit won on coverage, SFT150 won on target hit, and nobody paid for it in validity (100% all), pollution (0) or out-of-scope honesty (30/30 all).</p><p><strong>Doesn't prove:</strong> promotion. Margins are 1–4 items of 70, confidence intervals overlap, and the set is prompt-disjoint, not chunk-disjoint. Evidence: <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/large-disjoint-eval-2026-12-18">GitHub</a> (commit <code>2b6d763</code>) · Hugging Face <code>large-eval-summary.md</code> (commit <code>b3885f3</code>).</p></div>
+</div>
+
+<div class="callout coral"><p><strong>WSP caveats, attached to the numbers:</strong> the first gate (17 grounded + 8 out-of-scope) was a small, self-written set; the candidate is published with evidence on <a href="https://github.com/singhdeepaks2293/network-docs-llm/tree/main/docs/evidence/wsp-2026-12-17">GitHub</a> and <a href="https://huggingface.co/deepaksingh2293/network-docs-qwen1.5b-lora/tree/main">Hugging Face</a> but <strong>not promoted</strong> — originals untouched, default model unchanged. The bigger comparison has now run (100-item disjoint eval + SFT150 baseline, chart 9): WSP won narrowly, 0.933 vs 0.929, with overlapping confidence intervals on a prompt-disjoint (not chunk-disjoint) set. Do not claim production deployment, general improvement, or that the edit is proven better than more training.</p></div>
 </section>
 
 <section id="quiz">
@@ -2173,7 +2204,7 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 <li>RL bandit gym + shadow deployment with held-out eval.</li>
 <li>LoRA SFT on three sizes, gated A/B, published adapters.</li>
 <li>Evaluation discipline: golden set, pollution metric, defect log.</li>
-<li>Bounded WSP steering experiment: coverage 6/17 → 8/17 at 100% validity, controls + gate, candidate published (L16).</li>
+<li>Bounded WSP steering experiment: coverage 6/17 → 8/17 at 100% validity, controls + gate, candidate published (L16) — then a 100-item disjoint eval vs SFT150 where it won narrowly, 0.933 vs 0.929, intervals reported, still not promoted.</li>
 <li>Studied the Karpathy path (micrograd → makemore → nanoGPT → llm.c) to understand the stack from first principles — <em>after you actually work through Part 0</em>.</li></ul></div>
 <div class="card"><h3>🚫 Do not claim</h3><ul class="tight">
 <li>“Production system serving users” — it's LAN-only, personal/lab scale.</li>
@@ -2182,8 +2213,8 @@ OLLAMA_MODEL=network-rag-qwen1.5b-lora \
 <li>“RL controls diagnosis” — shadow mode, not promoted.</li>
 <li>“Cross-encoder reranking” — MMR only; interface ready.</li>
 <li>“Invented agentic RAG / GraphRAG / LoRA” — established patterns, applied well. Cisco and others do similar at scale; your distinction is the local, integrated, honestly-evaluated combination.</li>
-<li>Statistical certainty from 7 A/B questions, 16 RL scenarios, or 17 WSP questions — directional signal.</li>
-<li>“WSP edit is deployed / generally better / beats more training” — candidate only, default unchanged, that comparison not yet run.</li>
+<li>Statistical certainty from 7 A/B questions, 16 RL scenarios, 17 WSP questions, or a 1–4-item margin on 100 eval items — directional signal.</li>
+<li>“WSP edit is deployed / generally better / proven to beat more training” — candidate only, default unchanged; the 100-item comparison ran and WSP won narrowly (0.933 vs SFT150 0.929, CIs overlap, prompt- not chunk-disjoint), which is not a promotion.</li>
 <li>Any number you can't reproduce from this page's results section.</li></ul></div>
 </div>
 <div class="callout teal"><p><strong>The sentence that wins trust:</strong> “Each piece exists in industry; what I built is the combination — fully local, vendor-isolated, citation-validated, graph-assisted diagnosis with RL and LoRA experiments — evaluated honestly, including the experiment that didn't ship.”</p></div>
@@ -2350,7 +2381,7 @@ var qa=[
 ["Is any of this novel?","Each pattern — corrective RAG, GraphRAG, bandits, LoRA — exists in industry, including Cisco's own troubleshooting work at far larger scale. The contribution is the integrated, fully local, vendor-isolated, honestly evaluated system for network docs, published openly."],
 ["How would you scale this to a team / production?","Real Juniper/Nokia corpus, cross-encoder reranker, larger golden set with statistical A/B, auth + multi-user serving, managed vector DB, model serving with batching/quantization, and promotion gates for RL/LoRA. Current limits are documented, not hidden."],
 ["Explain attention in 30 seconds.","Each token asks a question (Query), advertises what it contains (Key), and carries content (Value). Matching queries to keys gives weights; the token's new representation is a weighted mix of values — so 'peer' can pull meaning from 'BGP' and 'down' in the same sentence. Multi-head = several such views in parallel."],
-["Your WSP edit only moved 6/17 to 8/17. Why is that worth mentioning?","Because of how it was run, not just the size: Phase 0 logit-margin audit showed a starting problem, not a citing problem; the contrast direction was validated live with hooks plus exact-off, sign-flip and random controls before any weight changed; the rank-1 o_proj edit was swept and gated on 100% citation validity, so beta 0.5 and 1 — higher coverage, fabricated citations — were discarded. Both baselines reported (6/17 served, 7/17 exact-off), candidate published, not promoted, because 17 questions is too small to claim more."],
+["Your WSP edit only moved 6/17 to 8/17. Why is that worth mentioning?","Because of how it was run, not just the size: Phase 0 logit-margin audit showed a starting problem, not a citing problem; the contrast direction was validated live with hooks plus exact-off, sign-flip and random controls before any weight changed; the rank-1 o_proj edit was swept and gated on 100% citation validity, so beta 0.5 and 1 — higher coverage, fabricated citations — were discarded. Both baselines reported (6/17 served, 7/17 exact-off), candidate published, not promoted. Then the bigger test ran: 100 prompt-disjoint items vs 150 extra SFT steps — WSP 0.933, SFT150 0.929, exact-off 0.914, validity 100% and pollution 0 for all — a narrow win with overlapping confidence intervals, reported as such instead of promoted."],
 ["What was your hardest bug?","Diagnose ranking an HSRP cause first for a Cisco BGP fault. Root cause: ranking wasn't scoped/weighted by protocol family evidence. Fix: evidence-weighted, family-scoped scoring, kept as a regression case in the rigorous matrix."]];
 var qab=document.getElementById('qa');
 qa.forEach(function(item){
